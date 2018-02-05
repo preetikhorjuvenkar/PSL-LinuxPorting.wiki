@@ -1,295 +1,383 @@
-# Building Istio Proxy
+# Integrating Istio with Kubernetes
 
-The instructions provided below specify the steps to build [Istio Proxy](https://github.com/istio/proxy) version 0.4.0 on Linux on IBM Z for following distributions:
-* RHEL (7.1, 7.2, 7.3, 7.4)
-* SLES (12 SP1, 12 SP2, 12 SP3)
-* Ubuntu (16.04, 17.10)
+Istio is used as an open platform to connect, manage, and secure microservices in kubernetes cluster across the cloud. 
+The instructions provided below specify the steps to integrate Istio(v0.4.0) with Kubernetes on Linux on IBM Z for following distribution:
 
-_**General Notes:**_ 	 
-  * _When following the steps below please use a standard permission user unless otherwise specified._
+*    RHEL (7.1, 7.2, 7.3, 7.4)
+*    Ubuntu (16.04, 17.10)
+*    SLES (12, 12 SP1, 12 SP2, 12 SP3)
 
-  * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
+_**General Notes:**_
+* _When following the steps below please use a standard permission user unless otherwise specified._
 
+* _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
-## Step 1: Building Istio Proxy
-#### 1.1) Install dependencies
-* RHEL (7.1, 7.2, 7.3, 7.4)
-   
-	```
-	sudo yum install -y git java-1.8.0-openjdk-devel zip gcc-c++ unzip python libtool automake cmake golang curl wget gcc vim patch binutils-devel bzip2 make
-	```
+### Prerequisites:
+* Istioctl and its associated binaries -- Instructions for building can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio)
 
-	* Build GCC  6.3.0:  
+### Step 1: Build Istio component Images
 
-		```bash
-		cd /<source_root>/
-		wget ftp://gcc.gnu.org/pub/gcc/releases/gcc-6.3.0/gcc-6.3.0.tar.gz  
-		tar -xvzf gcc-6.3.0.tar.gz  
-		cd gcc-6.3.0/  
-		./contrib/download_prerequisites  
-		cd /<source_root>/  
-		mkdir gcc_build  
-		cd gcc_build/  
-		../gcc-6.3.0/configure --prefix="/opt/gcc" --enable-shared --with-system-zlib --enable-threads=posix --enable-__cxa_atexit --enable-checking --enable-gnu-indirect-function --enable-languages="c,c++" --disable-bootstrap --disable-multilib  
-		make  
-		sudo make install  
-		export PATH=/opt/gcc/bin:$PATH  
-		sudo ln -sf /opt/gcc/bin/gcc /usr/bin/gcc
-		export C_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include  
-		export CPLUS_INCLUDE_PATH=/opt/gcc/lib/gcc/s390x-ibm-linux-gnu/6.3.0/include
-		sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /lib64/libstdc++.so.6
-		export LD_LIBRARY_PATH='/opt/gcc/$LIB'
-		```	
+#### 1.1) Build prometheus/statsd-exporter image
 
-* SLES (12 SP1, 12 SP2, 12 SP3)
-   
-	```
-	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which
-	sudo ln -s /usr/bin/gcc-6 /usr/bin/gcc
-	sudo ln -s /usr/bin/g++-6 /usr/bin/g++
-	sudo ln -s /usr/bin/gcc /usr/bin/cc
-	```
-
-	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
-
-* Ubuntu 16.04
-   
-	```
-	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip g++ zlib1g-dev unzip python libtool automake cmake golang-any curl wget build-essential realpath
-	```
-
-* Ubuntu 17.10
-   
-	```
-	sudo apt-get update
-	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-any curl wget build-essential realpath  rsync clang g++-6
-	sudo rm -rf /usr/bin/gcc /usr/bin/g++ /usr/bin/cc
-	sudo ln -s /usr/bin/gcc-6 /usr/bin/gcc
-	sudo ln -s /usr/bin/g++-6 /usr/bin/g++
-	sudo ln -s /usr/bin/gcc /usr/bin/cc		
-	```
-
-#### 1.2)  Build Bazel version 0.8.0
-
-* Download Bazel 
-  ```shell
-   cd /<source_root>/
-   mkdir bazel && cd bazel
-   wget https://github.com/bazelbuild/bazel/releases/download/0.8.0/bazel-0.8.0-dist.zip
-   unzip bazel-0.8.0-dist.zip
-   chmod -R +w .
+  * Build `quay.io/prometheus/s390x/busybox` image which is referred while building `prom/statsd-exporter`
+  ```bash
+  cd /<source_root>/
+  export GOPATH=`pwd`
+  cd $GOPATH
+  git clone https://github.com/prometheus/busybox $GOPATH/src/github.com/prometheus/busybox
+  cd $GOPATH/src/github.com/prometheus/busybox
   ```
 
-* Build Bazel
-
-  ```shell
-  bash ./compile.sh
-  export PATH=$PATH:/<source_root>/bazel/output/
-  ```  
-
-  _**Note:** While building Bazel, if build fails with an error `java.lang.OutOfMemoryError: Java heap space `, add below java options in `scripts/bootstrap/compile.sh`:_  
+ * Modify `Makefile`
 
   ```diff
-  - run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
-  + run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
-  ```  	
+  @@ -12,10 +12,10 @@
+   # limitations under the License.
+
+  REPOSITORY := quay.io/prometheus
+  -NAME       := busybox
+  +NAME       := s390x/busybox
+  BRANCH     := $(shell git rev-parse --abbrev-ref HEAD)
+  SUFFIX     ?= -$(subst /,-,$(BRANCH))
+  -VERSIONS   ?= uclibc glibc
+  +VERSIONS   ?= glibc
+  all: deps build
+  ```
+
+ * Modify `glibc/Dockerfile`
+
+  ```diff
+  @@ -1,4 +1,4 @@
+  -FROM        busybox:glibc
+  +FROM        s390x/busybox:glibc
+   MAINTAINER  The Prometheus Authors <prometheus-developers@googlegroups.com>
+  ```
+
+  * Modify `glibc/Dockerfile.builder`
+
+  ```diff
+  @@ -1,4 +1,4 @@
+  -FROM debian:jessie
+  +FROM s390x/ubuntu:16.04
+
+   RUN \
+  ```
+
+ * Update dependencies and build image 
+  ```
+  make deps
+  make build
+  ```
+
+  * Build promethues/statsd_exporter binaries
+
+  ```bash
+  git clone https://github.com/prometheus/statsd_exporter $GOPATH/src/github.com/prometheus/statsd_exporter
+  cd $GOPATH/src/github.com/prometheus/statsd_exporter
+  git checkout v0.4.0
+  go build
+  ```
+
+  * Modify the Dockerfile 
   
-#### 1.3) Download source code of envoy
+  ```diff
+  @@ -1,4 +1,4 @@
+  -FROM        quay.io/prometheus/busybox:latest
+  +FROM quay.io/prometheus/s390x/busybox:glibc-master
+  MAINTAINER  The Prometheus Authors <prometheus-developers@googlegroups.com>
+  ```
 
-```bash
-    cd /<source_root>/
-    wget https://github.com/envoyproxy/envoy/archive/e593fedc3232fbb694f3ec985567a2c7dff05212.zip
-    unzip e593fedc3232fbb694f3ec985567a2c7dff05212.zip
-    mv envoy-e593fedc3232fbb694f3ec985567a2c7dff05212/ envoy    
-```
+  * Build `promethues/statsd_exporter` image 
+  ```bash
+  make docker
+  docker tag statsd-exporter:HEAD prom/statsd-exporter:0.4.0
+  ```
 
-* Edit file `/<source_root>/envoy/ci/build_container/build_recipes/backward.sh`:
+#### 1.2) Build mixer image
 
-    ```diff
-    @@ -6,4 +6,5 @@ VERSION=1.3
+  * Build the ca-certificates.tgz file
+  ```
+  cd $GOPATH/istio/
+  mkdir docker
+  cd docker
+  ```
 
-	wget -O backward-cpp-$VERSION.tar.gz https://github.com/bombela/backward-cpp/archive/v$VERSION.tar.gz
-	tar xf backward-cpp-$VERSION.tar.gz
-	+sed -i '/uctx->uc_mcontext.regs->nip/a \#elif defined(__s390x__)\n\                error_addr = reinterpret_cast<void*>(uctx->uc_mcontext.psw.addr);' backward-cpp-$VERSION/backward.hpp
-	cp backward-cpp-$VERSION/backward.hpp $THIRDPARTY_BUILD/include
-    ```
-	
-* Edit file `/<source_root>/envoy/ci/build_container/build_recipes/boringssl.sh`:
-	
-    ```diff
-	@@ -7,6 +7,8 @@ COMMIT=68f84f5c40644e029ed066999448696b01caba7a  # chromium-60.0.3112.78
-	 git clone https://boringssl.googlesource.com/boringssl
-	 cd boringssl
-	 git reset --hard $COMMIT
-	+sed -i '/OPENSSL_PNACL/a \#elif defined(__s390x__)\n\#define OPENSSL_64_BIT' include/openssl/base.h
-	+sed -i '/set(ARCH "ppc64le")/a \elseif (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "s390x")\n\  set(ARCH "s390x")' CMakeLists.txt
-	 cmake -DCMAKE_CXX_FLAGS:STRING="${CXXFLAGS} ${CPPFLAGS}" \
-	   -DCMAKE_C_FLAGS:STRING="${CFLAGS} ${CPPFLAGS}" \
-	   -DCMAKE_BUILD_TYPE=RelWithDebInfo .  
-    ```
-* Edit file `/<source_root>/envoy/ci/build_container/build_recipes/luajit.sh`:
-	
-    ```diff 
-    @@ -2,11 +2,9 @@
+  * Create file `fetch_cacerts.sh` with below content
+  ```bash
+  #!/bin/bash
+  WD=$(dirname $0)
+  WD=$(cd $WD; pwd)
 
-    set -e
+  set -o errexit 
+  set -o nounset
+  set -o pipefail
 
-    -VERSION=2.0.5
-    -
-    -wget -O LuaJIT-"$VERSION".tar.gz https://github.com/LuaJIT/LuaJIT/archive/v"$VERSION".tar.gz
-    -tar xf LuaJIT-"$VERSION".tar.gz
-    -cd LuaJIT-"$VERSION"
-    +git clone https://github.com/linux-on-ibm-z/LuaJIT.git
-    +cd LuaJIT
-    +git checkout v2.1
-    
-    # Fixup Makefile with things that cannot be set via env var.
-    cat > ../luajit_make.diff << EOF
+  # based on the following 
+  # https://github.com/GoogleCloudPlatform/distroless/blob/master/cacerts/extract.sh
 
-    ```
-* Edit file `/<source_root>/envoy/source/exe/signal_action.cc`:
+  # https://packages.debian.org/buster/ca-certificates
+  # Latest available ca certs as of 2017-12-14
+  DEB_CACAERTS=http://ftp.de.debian.org/debian/pool/main/c/ca-certificates/ca-certificates_20170717_all.deb
+  DEB=ca-certs.deb
 
-    ```diff    	
-	@@ -18,6 +18,8 @@ void SignalAction::sigHandler(int sig, siginfo_t* info, void* context) {
-		 error_pc = reinterpret_cast<void*>(ucontext->uc_mcontext.gregs[REG_RIP]);
-	 #elif defined(__APPLE__) && defined(__x86_64__)
-		 error_pc = reinterpret_cast<void*>(ucontext->uc_mcontext->__ss.__rip);
-	+#elif defined(__s390x__)
-	+    error_pc =  reinterpret_cast<void*>(ucontext->uc_mcontext.psw.addr);
-	 #else
-	 #warning "Please enable and test PC retrieval code for your arch in signal_action.cc"
-	 // x86 Classic: reinterpret_cast<void*>(ucontext->uc_mcontext.gregs[REG_EIP]);
+  DEB_DIR=$(mktemp -d)
 
-    ```
-* Edit file `/<source_root>/envoy/ci/prebuilt/BUILD`  (Only for SLES and RHEL)
+  # outputs
+  # These files are packaged 
+  CA_CERTS=${WD}/ca-certificates.tgz
 
-```diff
-@@ -37,10 +37,10 @@
 
- cc_library(
-     name = "googletest",
--    srcs = [
--        "thirdparty_build/lib/libgmock.a",
--        "thirdparty_build/lib/libgtest.a",
--    ],
-+    srcs = glob([
-+        "thirdparty_build/lib*/libgmock.a",
-+        "thirdparty_build/lib*/libgtest.a",
-+    ]),
-     hdrs = glob([
-         "thirdparty_build/include/gmock/**/*.h",
-         "thirdparty_build/include/gtest/**/*.h",
+  function cleanup {
+    rm -rf "${DEB_DIR}"
+  }
 
-```
- 
-#### 1.4) Download source code of bazelbuild/rules_go version 0.8.0
-```bash
-    cd /<source_root>/
-    git clone https://github.com/bazelbuild/rules_go.git
-    cd rules_go 
-    git checkout 0.8.0
-```
-* Edit file `/<source_root>/rules_go/go/private/rules/stdlib.bzl`: 
+  trap cleanup exit
 
-    ```diff
-   	@@ -59,7 +59,7 @@ def _stdlib_impl(ctx):
-	"GOOS": ctx.attr.goos,
-	"GOARCH": ctx.attr.goarch,
-	"CGO_ENABLED": "1" if ctx.attr.cgo else "0",
-	-"CC": cc_path,
-	+"CC": "/usr/bin/gcc",
-	"CXX": cc_path,
-	"COMPILER_PATH": linker_path
-	}
-    ```
-#### 1.5) Download source code of Istio Proxy version 0.4.0
-```bash
-    cd /<source_root>/
-    git clone https://github.com/istio/proxy.git
-    cd proxy && git checkout 0.4.0
-```
-* Edit file `/<source_root>/proxy/WORKSPACE`:
+  cd ${DEB_DIR}
+  curl -s ${DEB_CACAERTS} --output ${DEB}
 
-   _**Note:** Substitute for /<source_root>/ in the below diff._  
 
-    ```diff
-	@@ -34,12 +34,17 @@ bind(
-        actual = "//external:ssl",
-        )
-	-ENVOY_SHA = "e593fedc3232fbb694f3ec985567a2c7dff05212"  # Oct 31, 2017
-	+#ENVOY_SHA = "e593fedc3232fbb694f3ec985567a2c7dff05212"  # Oct 31, 2017
+  ar -x $DEB data.tar.xz
+  tar -xf data.tar.xz ./usr/share/ca-certificates
+  tar -xf data.tar.xz ./usr/share/doc/ca-certificates/copyright
 
-	-http_archive(
-	-    name = "envoy",
-	-    strip_prefix = "envoy-" + ENVOY_SHA,
-	-    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",	
-	+local_repository(
-	+  name = "envoy",
-	+  path = "/<source_root>/envoy",
-	 )
+  # Concat all the certs.
+  CERT_FILE=./etc/ssl/certs/ca-certificates.crt
+  mkdir -p $(dirname $CERT_FILE)
 
-	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
-	@@ -54,10 +59,15 @@ load("@envoy_api//bazel:repositories.bzl", "api_dependencies")
+  # concat all certs
+  for cert in $(find usr/share/ca-certificates -type f | sort); do
+    cat $cert >> ${CERT_FILE}
+  done
 
-	 api_dependencies()
+  tar -czf ${CA_CERTS} etc/ssl/certs/ca-certificates.crt usr/share/doc/ca-certificates/copyright
+  ``` 
 
-	-git_repository(
-	-    name = "io_bazel_rules_go",
-	-    commit = "9cf23e2aab101f86e4f51d8c5e0f14c012c2161c",  # Oct 12, 2017 (Add `build_external` option to `go_repository`)
-	-    remote = "https://github.com/bazelbuild/rules_go.git",	
-	+
-	+local_repository(
-	+ name = "io_bazel_rules_go",
-	+ path = "/<source_root>/rules_go",
-	 ) 
-    ```
+  * Run `fetch_cacerts.sh` script
+  ```bash
+  chmod +x fetch_cacerts.sh
+  ./fetch_cacerts.sh
+  ```
 
-#### 1.6) Build Istio Proxy
-```bash
-cd /<source_root>/proxy
-make build
-```
-_**Note:** Build might fail with following error. Rerun the build without doing make clean._  
-```bash
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:26:5:
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:27:5: Timed out; also encountered an error while attempting to retrieve output.
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:28:5: External dep build exited with return code: 256.
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:30:9:  External dependency build failed, check above log for errors and ensure all prerequisites at https://github.com/envoyproxy/envoy/blob/master/bazel/README.md#quick-start-bazel-build-for-developers are met.
-ERROR: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:232:13: no such package '@envoy_deps//': External dep build failed and referenced by '//external:tcmalloc_and_profiler'.
-ERROR: Analysis of target '//src/envoy/auth:envoy' failed; build aborted: Loading failed.
-INFO: Elapsed time: 697.338s
-Makefile:25: recipe for target 'build' failed
-make: *** [build] Error 1
-```
-_**Note:** Once the build completes, the binary file named `envoy` will be created at the following location: `/<source_root>/proxy/bazel-bin/src/envoy`._ 
+  * Copy built ca-certificates.tgz and mixs binary to `$GOPATH/istio/mixer/docker`
+  ```bash
+  cp ca-certificates.tgz $GOPATH/istio/mixer/docker
+  cd  $GOPATH/istio/mixer/docker
+  cp $GOPATH/istio/bazel-out/s390x-fastbuild/bin/mixer/cmd/mixs/linux_s390x_stripped/mixs .
+  ```
 
-## Step 2:  Execute Test Suite (Optional)
-* Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
+  * Create a Dockerfile with below contents
+  ```
+  FROM s390x/ubuntu:16.04
 
-    ```diff    	
-	@@ -34,7 +34,7 @@ clean:
-			@bazel clean
+  # obtained from debian ca-certs deb using fetch_cacerts.sh
+  ADD ca-certificates.tgz /
+  ADD mixs /usr/local/bin/
 
-	 test:
-	-       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
-	+       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
+  ENTRYPOINT ["/usr/local/bin/mixs", "server"]
+  CMD ["--configStoreURL=fs:///etc/opt/mixer/configroot","--configStoreURL=k8s://","--logtostderr","--v=2"]
+  ```
 
-	 test_envoy:
-			@bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //src/envoy/mixer/...
+  * Build the `mixer` image
+  ```
+  docker build -t istio/mixer:0.4.0 .
+  ```
 
-    ```
+#### 1.3) Build sidecar_initializer image
 
-* Run the test suite
-   ```bash
-   cd /<source_root>/proxy
-   make test
+  * Copy `sidecar-initializer` binary to the `$GOPATH/istio/pilot/docker` folder
+  ```bash
+  cd $GOPATH/istio/pilot/docker
+  cp $GOPATH/istio/bazel-out/s390x-fastbuild/bin/pilot/cmd/sidecar-initializer/linux_s390x_stripped/sidecar-initializer .
+  ```
+
+  * Modify `Dockerfile.sidecar_initializer`
+  
+   ```diff
+   @@ -1,3 +1,3 @@
+   -FROM scratch
+   +FROM s390x/ubuntu:16.04
+   ADD sidecar-initializer /usr/local/bin/
+   ENTRYPOINT ["/usr/local/bin/sidecar-initializer"]
    ```
-_**Note:** While running the test suite, some test cases might fail. Rerun them._  
 
-## References:
+   * Build `sidecar_initializer` image
+   ```bash
+   docker build -f Dockerfile.sidecar_initializer -t istio/sidecar_initializer:0.4.0 .
+   ```
 
-   https://github.com/istio/proxy
+#### 1.4) Build envoy_debug image
 
-   https://github.com/istio/istio/blob/master/DEV-GUIDE.md
+  * Copy the Envoy binary built from the [Istio Proxy](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-Proxy) recipe to `$GOPATH/istio/pilot/docker`.
+  ```bash
+  cp  /<envoy_binary_path>/envoy $GOPATH/istio/pilot/docker/
+  ```
+
+  * Create `Dockerfile.envoy-debug` file
+  ```
+  touch Dockerfile.envoy-debug
+  ```
+
+  * Update `Dockerfile.envoy-debug` file
+  ```
+  FROM s390x/ubuntu:16.04
+
+  ADD envoy /usr/local/bin/envoy
+  ```
+
+  * Build `envoy-debug` image
+  ```bash
+  docker build -f Dockerfile.envoy-debug -t istio/envoy-debug:0.4.0 .
+  ```
+
+#### 1.5) Build proxy_debug image
+
+  * Modify `Dockerfile.proxy_debug`
+  ```diff
+  @@ -1,5 +1,5 @@
+  # Change this and ../../WORKSPACE at the same time
+  -FROM gcr.io/istio-testing/envoy-debug:ef74122d5b2841883d7d976d8d11f7382f417b78
+  +FROM istio/envoy-debug:0.4.0
+  ADD pilot-agent /usr/local/bin/pilot-agent
+  ```
+
+  * Copy `pilot-agent` binary to `$GOPATH/istio/pilot/docker`
+  ```
+  cp $GOPATH/istio/bazel-out/s390x-fastbuild/bin/pilot/cmd/pilot-agent/linux_s390x_stripped/pilot-agent .
+  ```
+
+  * Build `proxy_debug` image
+  ```
+  docker build -f Dockerfile.proxy_debug -t istio/proxy_debug:0.4.0 .
+  docker tag istio/proxy-debug:0.4.0 istio/proxy:0.4.0 
+  ```
+
+#### 1.6) Build istio/iptables image
+
+  * Modify `Dockerfile.iptables`
+  ```diff
+  @@ -1,4 +1,4 @@  
+  -FROM ubuntu:xenial
+  +FROM s390x/ubuntu:16.04
+  RUN apt-get update && apt-get install -y \
+  ```
+
+  * Build `istio/iptables` image
+  ```
+  docker build -f Dockerfile.iptables -t istio/iptables:0.4.0 .
+  ```
+
+#### 2.7) Build proxy_init image
+
+  * Update the `Dockerfile.proxy_init` to point to iptables
+  ```diff
+  @@ -1,3 +1,3 @@
+  -FROM gcr.io/istio-testing/iptables:20170725-5a9fbbf
+  +FROM istio/iptables:0.4.0
+  ADD prepare_proxy.sh /usr/local/bin/
+  ```
+
+* Build `proxy_init` image
+  ```
+  docker build -f Dockerfile.proxy_init -t istio/proxy_init:0.4.0 .
+  ```
+
+#### 2.8) Build pilot image
+
+  * Copy `pilot-discovery` binary to `$GOPATH/istio/pilot/docker`
+  ```
+   cp /$GOPATH/istio/bazel-out/s390x-fastbuild/bin/pilot/cmd/pilot discovery/linux_s390x_stripped/pilot-discovery .
+  ```
+
+  * Update the `Dockerfile.pilot` to point to s390x/ubuntu:16.04 
+  ```diff
+  @@ -1,3 +1,3 @@
+  -FROM scratch
+  +FROM s390x/ubuntu:16.04
+  ADD pilot-discovery /usr/local/bin/
+  ```
+
+  * Build `pilot` image
+  ``` 
+  docker build -f Dockerfile.pilot -t istio/pilot:0.4.0 .
+  ```
+
+#### 2.9) Build istio-ca image
+
+  * Copy `istio-ca` binary to `$GOPATH/istio/security/docker`
+  ```
+  cd $GOPATH/istio/security/docker
+  cp $GOPATH/istio/bazel-out/s390x-fastbuild/bin/security/cmd/istio_ca/linux_s390x_stripped/istio_ca .
+  ```
+  
+  * Modify `Dockerfile.istio-ca`
+  ```diff
+  @@ -1,4 +1,4 @@
+  -FROM ubuntu:xenial
+  +FROM s390x/ubuntu:16.04
+
+  ADD istio_ca /usr/local/bin/istio_ca
+  ```
+
+  * Build `istio-ca` image
+  
+  ```bash
+  cd $GOPATH/istio/security/docker
+  docker build -f Dockerfile.istio-ca -t istio/istio-ca:0.4.0 .
+  ```
+
+### 2. Kubernetes local cluster setup with Istio
+
+#### 2.1) Setup local kubernetes cluster
+You must have Kubernetes cluster setup of version 1.7.3+ .You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.8.md#v182) .
+Setup local cluster using kubeadm, ensure to run as an root user. Backend cluster networking should be enabled using either calico or flannel. At the time of creation of these build instructions Istio was verified using Kubernetes version 1.8.3 and with flannel backend.
+
+#### 2.2) Istio integration with Kubernetes
+  ```bash
+  cd $GOPATH/istio
+  ```
+
+  * Update `install/kubernetes/istio.yaml`
+
+  ```diff
+  @@ -1111,7 +1111,7 @@ data:
+	     #
+	     # Statsd metrics collector. Istio mixer exposes a UDP endpoint
+	     # to collect and convert statsd metrics into Prometheus metrics.
+  -      statsdUdpAddress: istio-mixer.istio-system:9125
+  +      #statsdUdpAddress: istio-mixer.istio-system:9125
+	     # Uncomment the following line to enable mutual TLS authentication between
+	     # sidecars and istio control plane.
+	     # controlPlaneAuthPolicy: MUTUAL_TLS
+  @@ -1315,8 +1315,6 @@ spec:
+	  	 - istio-ingress
+	  	 - --zipkinAddress
+	  	 - zipkin:9411
+  -        - --statsdUdpAddress
+  -        - istio-mixer:9125
+	  	 - --proxyAdminPort
+		 - "15000"
+  ```
+
+  * Run `istio.yaml` and verify if all the istio pods are in running state.
+  ```bash
+  cd $GOPATH
+  kubectl apply -f ./istio/install/kubernetes/istio.yaml
+  kubectl get pods -n istio-system
+  ```
+  * You should get output in following form
+  
+  ```bash
+  NAME                            READY     STATUS    RESTARTS   AGE
+  istio-ca-55b954ff7-w564v        1/1       Running   0          3m
+  istio-ingress-7df7c46c7-8bg7f   1/1       Running   0          3m
+  istio-mixer-59cc756b48-bhmql    3/3       Running   0          3m
+  istio-pilot-55bb7f5d9d-klmjg    2/2       Running   0          3m
+  ```
+
+### 3. Usage samples
+
+The demos of the simple usage of Istio with Kubernetes can be found at
+* [Istio Ingress Controller](https://istio.io/docs/tasks/traffic-management/ingress.html)
+
+So far the Istio Ingress demo has been verified on s390x with Kubernetes v1.8.6 version when the porting was conducted. Also note that all images used in the demo should be s390x compatible. Images pulled directly from the Internet cannot be used for s390x, using them on Linux on Z will lead to errors.    
