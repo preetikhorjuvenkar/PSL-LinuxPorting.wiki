@@ -50,7 +50,7 @@ _**General Notes:**_
 	sudo ln -s /usr/bin/gcc /usr/bin/cc
 	```
 
-	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go). Go version 1.9.2 was used during the time of creation of this recipe.		
+	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go). Go version 1.9.2 was used at the time of this recipe creation.		
 
 * Ubuntu 16.04
    
