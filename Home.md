@@ -50,18 +50,7 @@ _**General Notes:**_
 	sudo ln -s /usr/bin/gcc /usr/bin/cc
 	```
 
-	* Install Go:  
-
-		```bash
-		cd /<source_root>/
-		wget https://storage.googleapis.com/golang/go1.9.2.linux-s390x.tar.gz
-		chmod ugo+r go1.9.2.linux-s390x.tar.gz
-		sudo tar -C /usr/local -xzf go1.9.2.linux-s390x.tar.gz
-		export PATH=$PATH:/usr/local/go/bin
-		go version
-		cd to the directory where gcc is installed, usually cd /usr/bin, then execute
-		sudo ln gcc s390x-linux-gnu-gcc  
-		```	
+	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go). Go version 1.9.2 was used during the time of creation of this recipe.		
 
 * Ubuntu 16.04
    
@@ -274,8 +263,7 @@ INFO: Elapsed time: 697.338s
 Makefile:25: recipe for target 'build' failed
 make: *** [build] Error 1
 ```
-
-_**Note:** Once the build completes, the binary will be created at the following location /<source_root>/proxy/bazel-bin/src/envoy _  
+_**Note:** Once the build completes, the binary file named 'envoy' will be created at the following location `/<source_root>/proxy/bazel-bin/src/envoy`_ 
 
 ## Step 2:  Execute Test Suite (Optional)
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
