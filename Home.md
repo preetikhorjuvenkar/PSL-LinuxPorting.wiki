@@ -263,7 +263,7 @@ INFO: Elapsed time: 697.338s
 Makefile:25: recipe for target 'build' failed
 make: *** [build] Error 1
 ```
-_**Note:** Once the build completes, the binary file named 'envoy' will be created at the following location `/<source_root>/proxy/bazel-bin/src/envoy`_ 
+_**Note:** Once the build completes, the binary file named `envoy` will be created at the following location `/<source_root>/proxy/bazel-bin/src/envoy`_ 
 
 ## Step 2:  Execute Test Suite (Optional)
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
