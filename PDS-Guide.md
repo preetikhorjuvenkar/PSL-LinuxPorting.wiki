@@ -35,4 +35,11 @@ Steps to be taken if the Jenkins Job fails
    
 
 2. clear the PDS stats cache and restart PDS
+
+   stop apache services
+   in /opt/PDS/stats delete pdslog.db
+   and delete pds_access.log
+   start apache
+
+
 3. updation of datafiles
