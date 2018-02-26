@@ -49,3 +49,7 @@ Debian_9_0_Package_List.json  RHEL_7_3_Package_List.json         Suse_Linux_Ente
 Fedora_25_Package_List.json   RHEL_7_4_Package_List.json         Suse_Linux_Enterprise_Server_12_SP1_Package_List.json  Ubuntu_17_10_Package_List.json
 RHEL_6_9_Package_List.json    SUSE_Package_Hub_SLES_12_SP1.json  Suse_Linux_Enterprise_Server_12_SP2_Package_List.json  cached_data.json
 RHEL_7_1_Package_List.json    SUSE_Package_Hub_SLES_12_SP2.json  Suse_Linux_Enterprise_Server_12_SP3_Package_List.json
+
+
+https://github.com/ketank-new/PDS/blob/master/docs/Adding_new_distros.md
+https://github.com/preetikhorjuvenkar/PSL-LinuxPorting/wiki/PDS-Guide 
