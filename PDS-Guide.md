@@ -1,29 +1,38 @@
-Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tool urls. These jobs are configured to be run every hour. In case any of the PDS link is down, the job will fail and a notification sent to the slack channel.
+Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tool urls. These jobs are configured to be run every hour. In case any of the PDS link is down, the job will fail and a notification sent onto the slack channel.
 
 The PDS tool is hosted on docker containers on VMs.
-We have 4 running setups of PDS:
-			URL													PDS 						VM						Containers			 
-a.  http://148.100.110.182:80/pds/						External PDS - Live			148.100.110.182					TODO
-	
-b.  http://pds.pok.stglabs.ibm.com/pds					Internal PDS - Live			ecos0044 (9.47.71.241)		pds_live_internal_prod_v143
-																						and							and
-																					ecos0042 (9.47.69.130)		pds_live_internal_prod_v143
-																					
-c.  http://ecos0044.pok.stglabs.ibm.com:5001/pds/		External PDS - Staging		ecos0044 (9.47.71.241)		pds_live_external_v143
-	
-d.  http://ecos0044.pok.stglabs.ibm.com:5000/pds/		Internal PDS - Staging		ecos0044 (9.47.71.241)		pds_live_internal_v143
+We have 2 running setups of PDS:
+
+|    PDS		 |				URL			 			 |			VM				 |		Container name          |
+| -------------- |  ------------------------------------ | ------------------------- | ---------------------------- |
+|  External PDS  |	 http://148.100.110.182:80/pds/ 	 |	148.100.110.182	         |                              |
+|				 |                                       |                           |                              |
+|  Internal PDS  |	http://pds.pok.stglabs.ibm.com/pds	 |	ecos0044 (9.47.71.241) & |	pds_live_internal_prod_v143 |
+|				 |										 |	ecos0042 (9.47.69.130)	 |	pds_live_internal_prod_v143 |
 
 
 Steps to be taken if the Jenkins Job fails
-1. Check the build log for the Jenkins Job to know which of the PDS link is down.
-The PDS link may be down due to the following reason:
-a. The VM hosting the docker container for PDS is down.
-b. The docker services on the VM are down.
-c. The docker container hosting the PDS is down.
-d. The apache services in the docker container hosting the PDS is down.
+1. Check the log for the Jenkins Job to know which of the PDS link is down.
+    The PDS link may be down due to any of the following reasons:
+    1. The VM hosting the docker container for PDS is down.
+    2. The docker services on the VM are down.
+    3. The docker container hosting the PDS is down.
+    4. The apache services in the docker container hosting the PDS is down.
 
-2. Once the link is known, check if the corresponding VM is accessible.
+2. Once the link is known, perform the following actions:
+   *  Check if the VM is accessible. If it is not, contact your system administrator to get the VM up.
+   *  If the VM is up, check if the docker services are running on it using command `service docker status`.
+      If the docker service is down, start it using the command `sudo service docker start` and then verify its status using `service docker status`.
+  *   If the docker service is up, check if the docker container is up, use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
+      1. start the container using command `sudo docker start <container_name>`
+      2. Once the container is up, attach to it using `sudo docker attach <container_name>`
+      3. Start apache service using command `apachectl restart`
+      4. Check if apache services are running using `ps -axf | grep apache2`
+  *   If the docker container is up, check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
+      1. Attach to the container using `sudo docker attach <container_name>`
+      2. Start apache service using command `apachectl restart`
+      3. Check if apache services are running using `ps -axf | grep apache2`
+   
 
-check for PDS is down and how to get it up
 2. clear the PDS stats cache and restart PDS
 3. updation of datafiles
