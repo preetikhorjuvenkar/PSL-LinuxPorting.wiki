@@ -43,3 +43,9 @@ Steps to be taken if the Jenkins Job fails
 
 
 3. updation of datafiles
+/opt/PDS/distro_data
+Alpine_3_6_Package_List.json  RHEL_7_2_Package_List.json         SUSE_Package_Hub_SLES_12_SP3.json                      Ubuntu_16_04_Package_List.json
+Debian_9_0_Package_List.json  RHEL_7_3_Package_List.json         Suse_Linux_Enterprise_Server_11_SP4_Package_List.json  Ubuntu_17_04_Package_List.json
+Fedora_25_Package_List.json   RHEL_7_4_Package_List.json         Suse_Linux_Enterprise_Server_12_SP1_Package_List.json  Ubuntu_17_10_Package_List.json
+RHEL_6_9_Package_List.json    SUSE_Package_Hub_SLES_12_SP1.json  Suse_Linux_Enterprise_Server_12_SP2_Package_List.json  cached_data.json
+RHEL_7_1_Package_List.json    SUSE_Package_Hub_SLES_12_SP2.json  Suse_Linux_Enterprise_Server_12_SP3_Package_List.json
