@@ -20,22 +20,27 @@ We have 2 running setups of PDS:
     4. The apache services in the docker container hosting the PDS is down.
 
 2. Once the link is known, perform the following actions:
-   *  Check if the VM is accessible. If it is not, contact your system administrator to get the VM up. Then perform the steps iii to iv.
-   *  Check if the docker services are running on the VM using command `service docker status`.
-      If the docker service is down, start it up using the command `sudo service docker start` and then verify its status using `service docker status`. Then perform the steps iv to v
-  *   Check if the docker container is up, use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
-      1. start the container using command `sudo docker start <container_name>`
-      2. Once the container is up, attach to it using `sudo docker attach <container_name>`
-      3. Start apache service using command `apachectl restart`
-      4. Check if apache services are running using `ps -axf | grep apache2`
-  *   Check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
-      1. Attach to the container using `sudo docker attach <container_name>`
-      2. Start apache service using command `apachectl restart`
-      3. Check if apache services are running using `ps -axf | grep apache2`
+   1.  Check if the VM is accessible. If it is not, 
+        *  contact your system administrator to get the VM up. 
+        *  Then perform the steps ii and iii.
+   2.  Check if the docker services are running on the VM using command `service docker status`.
+      If the docker service is down:
+        *  Start the docker service using command `sudo service docker start`
+        *  Verify its status using `service docker status` 
+        *  Perform the step iii.
+   3.   Check if the docker container is up. Use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
+        *  Start the container using command `sudo docker start <container_name>`
+        *  Once the container is up, attach to it using `sudo docker attach <container_name>`
+        *  Start apache service using command `apachectl restart`
+        *  Check if apache services are running using `ps -axf | grep apache2`
+   4.   Check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
+         * Attach to the container using `sudo docker attach <container_name>`
+         * Start apache service using command `apachectl restart`
+         * Check if apache services are running using `ps -axf | grep apache2`
    
 
 # Steps to delete the PDS stats cache and restart PDS
-   In order to delete the cache for the stats for internal PDS, do the following steps:
+   In order to delete the internal PDS stats cache, perform the following steps:
    * Stop apache services using command `apachectl stop`. Check the status using command `apachectl status`
    * Delete the file `pdslog.db` from `/opt/PDS/stats`.
    * Delete the log file `pds_access.log` from `/opt/PDS/logs`.
