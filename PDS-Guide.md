@@ -11,7 +11,7 @@ We have 2 running setups of PDS:
 |				 |										 |	ecos0042 (9.47.69.130)	 |	pds_live_internal_prod_v143 |
 
 
-### Steps to be taken if the Jenkins Job fails
+# Steps to be taken if the Jenkins Job fails
 1. Check the log for the Jenkins Job to know which of the PDS link is down.
     The PDS link may be down due to any of the following reasons:
     1. The VM hosting the docker container for PDS is down.
@@ -34,7 +34,7 @@ We have 2 running setups of PDS:
       3. Check if apache services are running using `ps -axf | grep apache2`
    
 
-### Steps to delete the PDS stats cache and restart PDS
+# Steps to delete the PDS stats cache and restart PDS
    In order to delete the cache for the stats for internal PDS, do the following steps:
    * Stop apache services using command `apachectl stop`. Check the status using command `apachectl status`
    * Delete the file `pdslog.db` from `/opt/PDS/stats`.
