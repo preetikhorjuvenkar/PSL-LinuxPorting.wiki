@@ -11,7 +11,7 @@ We have 2 running setups of PDS:
 |				 |										 |	ecos0042 (9.47.69.130)	 |	pds_live_internal_prod_v143 |
 
 
-Steps to be taken if the Jenkins Job fails
+### Steps to be taken if the Jenkins Job fails
 1. Check the log for the Jenkins Job to know which of the PDS link is down.
     The PDS link may be down due to any of the following reasons:
     1. The VM hosting the docker container for PDS is down.
@@ -34,22 +34,10 @@ Steps to be taken if the Jenkins Job fails
       3. Check if apache services are running using `ps -axf | grep apache2`
    
 
-2. clear the PDS stats cache and restart PDS
-
-   stop apache services
-   in /opt/PDS/stats delete pdslog.db
-   and delete pds_access.log
-   start apache
-
-
-3. updation of datafiles
-/opt/PDS/distro_data
-Alpine_3_6_Package_List.json  RHEL_7_2_Package_List.json         SUSE_Package_Hub_SLES_12_SP3.json                      Ubuntu_16_04_Package_List.json
-Debian_9_0_Package_List.json  RHEL_7_3_Package_List.json         Suse_Linux_Enterprise_Server_11_SP4_Package_List.json  Ubuntu_17_04_Package_List.json
-Fedora_25_Package_List.json   RHEL_7_4_Package_List.json         Suse_Linux_Enterprise_Server_12_SP1_Package_List.json  Ubuntu_17_10_Package_List.json
-RHEL_6_9_Package_List.json    SUSE_Package_Hub_SLES_12_SP1.json  Suse_Linux_Enterprise_Server_12_SP2_Package_List.json  cached_data.json
-RHEL_7_1_Package_List.json    SUSE_Package_Hub_SLES_12_SP2.json  Suse_Linux_Enterprise_Server_12_SP3_Package_List.json
-
-
-https://github.com/ketank-new/PDS/blob/master/docs/Adding_new_distros.md
-https://github.com/preetikhorjuvenkar/PSL-LinuxPorting/wiki/PDS-Guide 
+### Steps to delete the PDS stats cache and restart PDS
+   In order to delete the cache for the stats for internal PDS, do the following steps:
+   * Stop apache services using command `apachectl stop`. Check the status using command `apachectl status`
+   * Delete the file `pdslog.db` from `/opt/PDS/stats`.
+   * Delete the log file `pds_access.log` from `/opt/PDS/logs`.
+   * Start apache service using command `apachectl restart`
+   * Check if apache services are running using `ps -axf | grep apache2`   
