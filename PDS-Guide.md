@@ -34,13 +34,14 @@ We have 2 running setups of PDS:
    4.   Attach to the container and check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
          * Attach to the container using `sudo docker attach <container_name>`
          * Start apache service using command `apachectl restart`
-         * Check if apache services are running using `ps -axf | grep apache2`
+         * Check if apache services are running using `ps -axf | grep apache2` or `apachectl status`
    
 
 # Steps to delete the PDS stats cache and restart PDS
    In order to delete the internal PDS stats cache, perform the following steps:
+   * Attach to the PDS container using `sudo docker attach <container_name>`
    * Stop apache services using command `apachectl stop`. Check the status using command `apachectl status`
    * Delete the file `pdslog.db` from `/opt/PDS/stats`.
    * Delete the log file `pds_access.log` from `/opt/PDS/logs`.
    * Start apache service using command `apachectl restart`
-   * Check if apache services are running using `ps -axf | grep apache2`   
+   * Check if apache services are running using `ps -axf | grep apache2` or `apachectl status`
