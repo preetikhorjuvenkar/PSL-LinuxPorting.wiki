@@ -2,7 +2,7 @@ This document details:
 1. Actions to be taken if the PDS tool is down.
 1. Steps to delete the PDS stats cache and restart PDS
 
-We have 2 running setups of PDS. The details can be seen in the table below. The PDS tool is hosted on docker containers on VMs.
+We have 2 PDS setups running. The details can be seen in the table below. The PDS tool is hosted on docker containers on VMs.
 
 
 |    PDS		 |				URL			 			 |			VM				 |		Container name          |
@@ -12,9 +12,11 @@ We have 2 running setups of PDS. The details can be seen in the table below. The
 |  Internal PDS  |	http://pds.pok.stglabs.ibm.com/pds	 |	ecos0044 (9.47.71.241) & |	pds_live_internal_prod_v143 |
 |				 |										 |	ecos0042 (9.47.69.130)	 |	pds_live_internal_prod_v143 |
 
+_**Note:**_ The Internal PDS setup has two containers associated with it. In case the internal PDS is down, one has to check both the containers.
+
 # Actions to be taken if the PDS tool is down
 
-Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tools. These jobs are configured to be run every hour. In case any of the PDS tool is down, the job will fail and a notification sent onto the slack channel. Once a notification is recieved, perform the following actions:
+Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tools. These jobs are configured to be run every hour. In case any of the PDS tool is down, the job will fail and a notification sent onto the slack channel. Once a notification is received, perform the following actions:
 
 1. Check the log for the failed Jenkins Job to know which of the PDS link is down.
 
