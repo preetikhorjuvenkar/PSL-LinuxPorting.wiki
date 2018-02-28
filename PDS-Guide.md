@@ -22,7 +22,7 @@ We have 2 running setups of PDS:
 2. Once the link is known, perform the following actions:
    1.  Check if the VM is accessible. If it is not, 
         *  contact your system administrator to get the VM up. 
-        *  Then perform the steps ii and iii.
+        *  Then perform the steps ii.
    2.  Check if the docker services are running on the VM using command `service docker status`.
       If the docker service is down:
         *  Start the docker service using command `sudo service docker start`
@@ -30,10 +30,8 @@ We have 2 running setups of PDS:
         *  Perform the step iii.
    3.   Check if the docker container is up. Use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
         *  Start the container using command `sudo docker start <container_name>`
-        *  Once the container is up, attach to it using `sudo docker attach <container_name>`
-        *  Start apache service using command `apachectl restart`
-        *  Check if apache services are running using `ps -axf | grep apache2`
-   4.   Check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
+        *  Perform the step iv.
+   4.   Attach to the container and check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
          * Attach to the container using `sudo docker attach <container_name>`
          * Start apache service using command `apachectl restart`
          * Check if apache services are running using `ps -axf | grep apache2`
