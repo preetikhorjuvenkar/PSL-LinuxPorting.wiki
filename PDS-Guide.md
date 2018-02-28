@@ -1,25 +1,30 @@
-Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tool urls. These jobs are configured to be run every hour. In case any of the PDS link is down, the job will fail and a notification sent onto the slack channel.
+This document details:
+1. Actions to be taken if the PDS tool is down.
+1. Steps to delete the PDS stats cache and restart PDS
 
-The PDS tool is hosted on docker containers on VMs.
-We have 2 running setups of PDS:
+We have 2 running setups of PDS. The details can be seen in the table below. The PDS tool is hosted on docker containers on VMs.
+
 
 |    PDS		 |				URL			 			 |			VM				 |		Container name          |
 | -------------- |  ------------------------------------ | ------------------------- | ---------------------------- |
-|  External PDS  |	 http://148.100.110.182:80/pds/ 	 |	148.100.110.182	         |                              |
+|  External PDS  |	 http://148.100.110.182:80/pds/ 	 |	148.100.110.182	         |       pds_v143_opensource_live1                       |
 |				 |                                       |                           |                              |
 |  Internal PDS  |	http://pds.pok.stglabs.ibm.com/pds	 |	ecos0044 (9.47.71.241) & |	pds_live_internal_prod_v143 |
 |				 |										 |	ecos0042 (9.47.69.130)	 |	pds_live_internal_prod_v143 |
 
+# Actions to be taken if the PDS tool is down
 
-# Steps to be taken if the Jenkins Job fails
+Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors the status of the PDS tools. These jobs are configured to be run every hour. In case any of the PDS tool is down, the job will fail and a notification sent onto the slack channel. Once a notification is recieved, perform the following actions:
+
 1. Check the log for the failed Jenkins Job to know which of the PDS link is down.
+
     The PDS link may be down due to any of the following reasons:
     1. The VM hosting the docker container for PDS is down.
     2. The docker services on the VM are down.
     3. The docker container hosting the PDS is down.
     4. The apache services in the docker container hosting the PDS is down.
 
-2. Once the link is known, perform the following actions:
+2. Once the link is known, refer the table above to know the VM and container details. Then perform the following actions:
    1.  Check if the VM is accessible. If it is not, 
         *  contact your system administrator to get the VM up. 
         *  Then perform the steps ii.
