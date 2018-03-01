@@ -21,28 +21,29 @@ Ecos0041 and Ecos0017 each have a Jenkins job named "PDS_links" which monitors t
 1. Check the log for the failed Jenkins Job to know which of the PDS link is down.
 
     The PDS link may be down due to any of the following reasons:
-    1. The VM hosting the docker container for PDS is down.
-    2. The docker services on the VM are down.
-    3. The docker container hosting the PDS is down.
-    4. The apache services in the docker container hosting the PDS is down.
+    * The VM hosting the docker container for PDS is down.
+    * The docker services on the VM are down.
+    * The docker container hosting the PDS is down.
+    * The apache services in the docker container hosting the PDS is down.
 
 2. Once the link is known, refer the table above to know the VM and container details. Then perform the following actions:
-   1.  Check if the VM is accessible. If it is not, 
+
+   * Check if the VM is accessible. If it is not, 
         *  contact your system administrator to get the VM up. 
-        *  Then perform the steps ii.
-   2.  Check if the docker services are running on the VM using command `service docker status`.
+        *  Perform the next step.
+   * Check if the docker services are running on the VM using command `service docker status`.
       If the docker service is down:
         *  Start the docker service using command `sudo service docker start`
         *  Verify its status using `service docker status` 
-        *  Perform the step iii.
-   3.   Check if the docker container is up. Use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
+        *  Perform the next step.
+   * Check if the docker container is up. Use command `docker ps ` to see the list of running containers. In case the docker container is down, perform the following steps:
         *  Start the container using command `sudo docker start <container_name>`
-        *  Perform the step iv.
-   4.   Attach to the container and check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
-         * Attach to the container using `sudo docker attach <container_name>`
-         * Start apache service using command `apachectl restart`
-         * Check if apache services are running using `ps -axf | grep apache2` or `apachectl status`
-   
+        *  Perform the next step.
+   * Attach to the container and check if the apache service is up, using command `ps -axf | grep apache2`. In case the apache service is down, perform the following steps:
+        *  Attach to the container using `sudo docker attach <container_name>`
+        *  Start apache service using command `apachectl restart`
+        *  Check if apache services are running using `ps -axf | grep apache2` or `apachectl status`
+  
 
 # Steps to delete the PDS stats cache and restart PDS
    In order to delete the internal PDS stats cache, perform the following steps:
