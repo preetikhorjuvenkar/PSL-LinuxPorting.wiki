@@ -33,7 +33,20 @@ The instructions provided below specify the steps to build [Istio](https://githu
    sudo pip install wheel backports.weakref portpicker
    export PATH=/usr/lib/go-1.9/bin:$PATH
   ```
-  
+	* Install openjdk version 1.8.0_151 if the java version is 1.8.0_162. This is required for building Bazel version 0.8.0:  
+
+		```bash
+		cd /<source_root>/
+		wget http://launchpadlibrarian.net/343922794/openjdk-8-jdk_8u151-b12-1_s390x.deb
+		wget http://launchpadlibrarian.net/343922796/openjdk-8-jre_8u151-b12-1_s390x.deb
+		wget http://launchpadlibrarian.net/343922793/openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
+		wget http://launchpadlibrarian.net/343922795/openjdk-8-jre-headless_8u151-b12-1_s390x.deb
+
+		sudo dpkg -i openjdk-8-jre-headless_8u151-b12-1_s390x.deb
+		sudo dpkg -i openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
+		sudo dpkg -i openjdk-8-jre_8u151-b12-1_s390x.deb
+		sudo dpkg -i  openjdk-8-jdk_8u151-b12-1_s390x.deb
+		```			  
 * RHEL (7.1, 7.2, 7.3, 7.4)
   ```bash
    sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk-devel.s390x automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
