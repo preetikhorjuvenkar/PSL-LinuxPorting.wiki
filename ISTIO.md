@@ -2,8 +2,8 @@
 
 The instructions provided below specify the steps to build [Istio](https://github.com/istio/istio) version 0.4.0 on Linux on IBM Z for following distributions:
 * RHEL (7.3, 7.4)
-* Ubuntu (16.04, 17.10, 18.04)
 * SLES (12 SP2, 12 SP3)
+* Ubuntu (16.04, 17.10, 18.04)
 
 ### _**General Note:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
@@ -17,6 +17,20 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
 #### 1.1) Install packages
 
+* RHEL (7.3, 7.4)
+  ```bash
+   sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk-devel.s390x automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
+   sudo easy_install pip
+   sudo pip install wheel mock
+  ```
+  
+* SLES (12 SP2, 12 SP3)
+  ```bash
+   sudo zypper install -y wget tar make flex zip unzip git vim gcc gcc-c++ binutils-devel bzip2 glibc-devel glibc* makeinfo zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib  pkg-config python-setuptools python-devel swig libcurl-devel python-numpy-devel 
+   sudo easy_install pip
+   sudo pip install wheel mock scipy
+  ```  
+  
 * Ubuntu (16.04, 17.10)
   ```bash
    sudo apt-get update  
@@ -46,19 +60,8 @@ The instructions provided below specify the steps to build [Istio](https://githu
 		sudo dpkg -i openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
 		sudo dpkg -i openjdk-8-jre_8u151-b12-1_s390x.deb
 		sudo dpkg -i  openjdk-8-jdk_8u151-b12-1_s390x.deb
-		```			
-* RHEL (7.3, 7.4)
-  ```bash
-   sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk-devel.s390x automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
-   sudo easy_install pip
-   sudo pip install wheel mock
-  ```
-* SLES (12 SP2, 12 SP3)
-  ```bash
-   sudo zypper install -y wget tar make flex zip unzip git vim gcc gcc-c++ binutils-devel bzip2 glibc-devel glibc* makeinfo zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib  pkg-config python-setuptools python-devel swig libcurl-devel python-numpy-devel 
-   sudo easy_install pip
-   sudo pip install wheel mock scipy
-  ```  
+		```
+		
 #### 1.2) Building Bazel
 * Download Bazel 
   ```shell
