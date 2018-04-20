@@ -49,6 +49,21 @@ The instructions provided below specify the steps to build [Istio](https://githu
   ```
 		
 #### 1.2) Building Bazel
+*   For Ubuntu Only: Bazel v0.8.0 requires OpenJDK version 1.8.0_151.  Install required openjdk version using steps below:   
+
+	```bash
+	cd /<source_root>/
+	wget http://launchpadlibrarian.net/343922794/openjdk-8-jdk_8u151-b12-1_s390x.deb
+	wget http://launchpadlibrarian.net/343922796/openjdk-8-jre_8u151-b12-1_s390x.deb
+	wget http://launchpadlibrarian.net/343922793/openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
+	wget http://launchpadlibrarian.net/343922795/openjdk-8-jre-headless_8u151-b12-1_s390x.deb
+
+	sudo dpkg -i openjdk-8-jre-headless_8u151-b12-1_s390x.deb
+	sudo dpkg -i openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
+	sudo dpkg -i openjdk-8-jre_8u151-b12-1_s390x.deb
+	sudo dpkg -i  openjdk-8-jdk_8u151-b12-1_s390x.deb
+	```  	
+
 * Download Bazel 
   ```shell
    cd /<source_root>/
@@ -59,23 +74,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
   ```
 
 * Build Bazel
- 	*  	Bazel v0.8.0 requires OpenJDK version 1.8.0_151.  Install required openjdk version using steps below:   
-
-		```bash
-		cd /<source_root>/
-		wget http://launchpadlibrarian.net/343922794/openjdk-8-jdk_8u151-b12-1_s390x.deb
-		wget http://launchpadlibrarian.net/343922796/openjdk-8-jre_8u151-b12-1_s390x.deb
-		wget http://launchpadlibrarian.net/343922793/openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
-		wget http://launchpadlibrarian.net/343922795/openjdk-8-jre-headless_8u151-b12-1_s390x.deb
-
-		sudo dpkg -i openjdk-8-jre-headless_8u151-b12-1_s390x.deb
-		sudo dpkg -i openjdk-8-jdk-headless_8u151-b12-1_s390x.deb
-		sudo dpkg -i openjdk-8-jre_8u151-b12-1_s390x.deb
-		sudo dpkg -i  openjdk-8-jdk_8u151-b12-1_s390x.deb
-		```  	
-
-	*  Build Bazel 0.8.0	
-  ```shell
+ ```shell
   bash ./compile.sh
   export PATH=$PATH:/<source_root>/bazel/output/
   ```  
