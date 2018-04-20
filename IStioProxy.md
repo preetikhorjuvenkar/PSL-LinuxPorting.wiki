@@ -1,8 +1,8 @@
 # Building Istio Proxy
 
 The instructions provided below specify the steps to build [Istio Proxy](https://github.com/istio/proxy) version 0.4.0 on Linux on IBM Z for following distributions:
-* RHEL (7.1, 7.2, 7.3, 7.4)
-* SLES (12 SP1, 12 SP2, 12 SP3)
+* RHEL (7.3, 7.4)
+* SLES (12 SP2, 12 SP3)
 * Ubuntu (16.04, 17.10, 18.04)
 
 _**General Notes:**_ 	 
@@ -13,7 +13,7 @@ _**General Notes:**_
 
 ## Step 1: Building Istio Proxy
 #### 1.1) Install dependencies
-* RHEL (7.1, 7.2, 7.3, 7.4)
+* RHEL (7.3, 7.4)
    
 	```
 	sudo yum install -y git java-1.8.0-openjdk-devel zip gcc-c++ unzip python libtool automake cmake golang curl wget gcc vim patch binutils-devel bzip2 make
@@ -41,7 +41,7 @@ _**General Notes:**_
 		export LD_LIBRARY_PATH='/opt/gcc/$LIB'
 		```	
 
-* SLES (12 SP1, 12 SP2, 12 SP3)
+* SLES (12 SP2, 12 SP3)
    
 	```
 	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which
