@@ -186,6 +186,11 @@ The instructions provided below specify the steps to build [Istio](https://githu
   -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
   +       @bazel $(BAZEL_STARTUP_ARGS) --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx2g"  build $(BAZEL_BUILD_ARGS) //...
   ```  	
+
+_**Note:** While building Istio, build might fail with an error `/lib64/libstdc++.so.6: version GLIBCXX_3.4.21' not found`. This will happen when we build Istio Proxy and Istio on the same machine. To resolve it, add the following link:_
+  ```bash
+  sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /lib64/libstdc++.so.6
+  ```
    
 ## Step 3: Run the test cases (optional)
 
