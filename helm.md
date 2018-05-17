@@ -26,7 +26,7 @@ _**General Notes:**_
         sudo apt-get update
         sudo apt-get install -y git make mercurial wget golang-1.9
 
-#### Step 2: Install GO 1.9+ (For RHEL/SLES)
+#### Step 2: Install GO 1.9+ (For RHEL/SLES only)
 
 ```
 cd /<source_root>/
@@ -38,7 +38,7 @@ cd /usr/bin
 sudo ln gcc s390x-linux-gnu-gcc
 ```		
 
-#### Step 2: Build and install Helm
+#### Step 3: Build and install Helm
 
  * Setup Environment variable and source folder to build the package
 
